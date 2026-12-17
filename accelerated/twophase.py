@@ -6,13 +6,13 @@ That is what the accelerations change, and it is independent of the solver.
 
 Phase I variants
     'bisect'  bisection on alpha, stop at gamma = 4/(Pmax+Qmax)^2   [the paper]
-    'secant'  alpha at which the two current endpoints tie          [Prop. 2]
-    'hybrid'  alternate secant and bisection                        [Prop. 3]
+    'secant'  alpha at which the two current endpoints tie          [Algorithm 1, odd steps]
+    'hybrid'  alternate secant and bisection                        [Algorithm 1, Theorem 5]
 
 Phase II variants
     'bisect'  midpoint on the integer eps interval                  [the paper]
-    'falsi'   linear interpolation of the Utopia-Nadir crossing     [new]
-    'hybrid'  alternate falsi and bisection
+    'falsi'   linear interpolation of the Utopia-Nadir crossing     [Prop. 6]
+    'hybrid'  alternate falsi and bisection                        [Theorem 6]
 """
 
 import math
@@ -128,7 +128,7 @@ def phase1(ora, mode='bisect'):
 def phase2_plus(ora, csn, mode='bisect', upper=None):
     """
     Find (P+,Q+): the point of S+ minimising P. Returns (pt, calls, hit_line).
-    `upper` is the symmetric Lemma 3 tightening: Q+ < Q-, so upper = Q- from a
+    `upper` is the Proposition 7 tightening: Q+ < Q-, so upper = Q- from a
     finished S- search replaces the Phase I bound Qs-.
     """
     c0 = ora.calls
@@ -213,7 +213,7 @@ def solve(ora, p1='bisect', p2='bisect', skip_test=False, tighten=False,
     """
     Run the whole method. Returns a dict with the KS point set and call counts.
 
-    skip_test applies Proposition 4: it may skip the second Phase II search,
+    skip_test applies Proposition 8: it may skip the second Phase II search,
     in which case only the KS point is returned, not both candidates.
 
     timed=True adds wall-clock timings 'time_p1' and 'time_p2'.
@@ -221,7 +221,7 @@ def solve(ora, p1='bisect', p2='bisect', skip_test=False, tighten=False,
     Keys always present
         ks            list of KS points (one, or two when the measures tie)
         calls_p1, calls_p2p, calls_p2m, calls_total
-        skipped       True when Proposition 4 spared the second search
+        skipped       True when Proposition 8 spared the second search
         side          'S+', 'S-' or 'S0' (on the line, or two KS points)
     Keys present when the information exists
         csn_measures  [|rho| at (Ps-,Qs-), |rho| at (Ps+,Qs+)]  -- Phase I
@@ -297,7 +297,7 @@ def solve(ora, p1='bisect', p2='bisect', skip_test=False, tighten=False,
     if hit1:
         return done([pt1])
 
-    # ---- Proposition 4: can the second search be skipped? ----
+    # ---- Proposition 8: can the second search be skipped? ----
     if skip_test:
         if plus_first:
             # pt1 = (P+,Q+); Lemma 3 gives P- < P+, so rho_{P-} <= (P+ -1)/Pmax
