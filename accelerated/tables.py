@@ -143,7 +143,7 @@ def prose(rows, problem):
           f"{(itI+itII-aI-aII)/(itI+itII)*100:.1f}% in oracle calls and "
           f"{(tb-ta)/tb*100:.1f}% in time.", file=L)
     print(f"Over the {N} instances the KS point lies in S+ in {sp} cases and "
-          f"in S- in {sm}. The dominance test of Proposition 5 removed the "
+          f"in S- in {sm}. The dominance test of Proposition 8 removed the "
           f"second Phase II search on {sk} of them ({sk*100//N}%).", file=L)
     print(f"\n[controle] accelere = baseline sur {ag}/{N} instances"
           + ("  <-- A VERIFIER" if ag != N else "  OK"), file=L)

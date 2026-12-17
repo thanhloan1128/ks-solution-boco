@@ -115,7 +115,7 @@ distincts.
 
 ## 5. Un arbitrage à faire avant de lancer
 
-La Proposition 3 décrit la variante hybride — une interpolation, puis une
+Le Théorème 6 décrit la variante hybride — une interpolation, puis une
 bissection — parce que c'est elle qui conserve la borne logarithmique. La
 fausse position pure est meilleure en moyenne mais sans garantie. Mesuré sur
 120 instances, en appels de Phase II :
@@ -127,7 +127,7 @@ fausse position pure est meilleure en moyenne mais sans garantie. Mesuré sur
 | `--p2mode hybrid` (défaut) | 5,46 | **10** | 16 % |
 
 Le défaut est l'hybride, pour que le papier rapporte ce qu'il décrit. Si vous
-préférez annoncer le gain le plus fort, énoncez la Proposition 3 pour la
+préférez annoncer le gain le plus fort, énoncez le Théorème 6 pour la
 fausse position bornée — qui termine aussi, l'intervalle entier se réduisant
 d'au moins une unité à chaque itération — et gardez l'hybride comme variante
 qui restaure la borne.

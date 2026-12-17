@@ -136,7 +136,7 @@ def main():
     ap.add_argument("--p2mode", default="hybrid",
                     choices=["hybrid", "falsi", "bisect"],
                     help="Phase II probe: hybrid alternates false position and "
-                         "bisection and keeps the log bound of Proposition 3 "
+                         "bisection and keeps the log bound of Theorem 6 "
                          "(mean 5.46 calls on our test set); falsi is pure "
                          "false position, better on average (4.73) but with no "
                          "worst-case guarantee")
