@@ -223,9 +223,9 @@ def main():
         if new_file:
             wr.writeheader()
 
-    print(f"solveur {SOLVER}, limite {a.tl} s\n")
-    print(f"{'n':>4} {'m':>6} {'appels':>7} {'2 phases (s)':>13} "
-          f"{'direct (s)':>11} {'rapport':>8} {'meme pt':>8}")
+    print(f"solver {SOLVER}, time limit {a.tl} s\n")
+    print(f"{'n':>4} {'m':>6} {'calls':>7} {'2 phases (s)':>13} "
+          f"{'direct (s)':>11} {'ratio':>8} {'same pt':>8}")
     agree = done = 0
     tot2 = totd = 0.0
     for n in a.sizes:
@@ -258,7 +258,7 @@ def main():
             done += 1
             print(f"{n:>4} {G.number_of_edges():>6} {r['calls_total']:>7} "
                   f"{t2:>13.4f} {td:>11.4f} {td/t2:>8.1f} {str(same):>8}"
-                  + ("   [limite atteinte]" if hit_tl else ""), flush=True)
+                  + ("   [time limit reached]" if hit_tl else ""), flush=True)
             if wr:
                 wr.writerow({
                     "n": n, "m": G.number_of_edges(),
@@ -272,12 +272,12 @@ def main():
                 fh.flush()
 
     if done:
-        print(f"\nmoyennes: 2 phases {tot2/done:.4f} s, direct {totd/done:.4f} s, "
-              f"rapport {totd/tot2:.1f}x, meme point {agree}/{done}")
+        print(f"\nmeans: 2 phases {tot2/done:.4f} s, direct {totd/done:.4f} s, "
+              f"ratio {totd/tot2:.1f}x, same point {agree}/{done}")
     if a.out:
         fh.close()
-        print(f"ecrit dans {a.out}")
-        print("\nLigne LaTeX par taille (Table 7) :")
+        print(f"written to {a.out}")
+        print("\nLaTeX row per size (Table 7):")
         latex(a.out)
 
 
@@ -297,8 +297,7 @@ def latex(path):
         print(f"{n} & {m:.0f} & {c:.1f} & {t2:.4f} & {td:.4f}{mark} & "
               f"{ok}/{len(rs)} \\\\")
     if any(int(r["direct_hit_tl"]) for r in rows):
-        print(r"% $^{\dagger}$ : la limite de temps a ete atteinte sur au "
-              r"moins une instance.")
+        print(r"% $^{\dagger}$: time limit reached on at least one instance.")
 
 
 if __name__ == "__main__":

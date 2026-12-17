@@ -9,8 +9,8 @@ Two oracles are needed by the two-phase method:
     Q(eps)     max Q + P/(Pmax+1)  s.t. P >= eps (the symmetric one)
 
 Both are served from a single DP table built once per instance, so that the
-experiments measure ORACLE CALLS rather than solver time. Call counts are
-solver-independent, which is the point: they are what the accelerations change.
+experiments measure oracle calls rather than solver time. Call counts do not
+depend on the solver, and they are the quantity that the accelerations reduce.
 """
 
 import os

@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Self-contained checks for Proposition 9 (v8) and its proposed correction.
+"""Checks of the uniform-matroid family of Proposition 9.
 
 Family: uniform matroid U_{k,n} on elements 1..n, bases = k-subsets.
   t_i = 2^i            (to be MAXIMIZED)
-  c_i = 2^(i+L) + i    (to be MINIMIZED); L = 0 is the v8 instance c_i = 2^i + i.
+  c_i = 2^(i+L) + i    (to be MINIMIZED); L = 0 is the instance c_i = 2^i + i of the manuscript.
 
 Checks, for each (n, k, L):
   [1] every base is nondominated  (|front| == C(n,k))
   [2] number of supported points (all, incl. collinear) and extreme supported points,
       against the bound n(n-1)/2 + 1 on extreme supported points
-  [3] c is superincreasing (needed only for the literal "Q(eps) is symmetric" wording)
-  [4] P(eps) = min c s.t. t(B) >= eps, ties -> max t, solved by the n+1-case method of v8,
+  [3] c is superincreasing (used in the symmetry argument for Q(eps))
+  [4] P(eps) = min c s.t. t(B) >= eps, ties -> max t, solved by the method of Proposition 9 (n+1 cases),
       equals brute force for every integer eps in [0, max t]
   [5] Q(beta) = max t s.t. c(B) <= beta, solved by top-down greedy on t,
       equals brute force for every beta in a grid covering [min c, max c]
@@ -81,7 +81,7 @@ def min_cost_base(n, k, c, t, force_in, force_out):
 
 
 def P_eps_cases(n, k, c, t, eps):
-    """v8 method for t_i = 2^i: n+1 cases on the binary digits of eps."""
+    """Method of Proposition 9 for t_i = 2^i: n+1 cases on the binary digits of eps."""
     digits = {i: (eps >> i) & 1 for i in range(0, n + 2)}
     if eps >= 2 ** (n + 1):
         return None

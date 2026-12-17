@@ -1,12 +1,11 @@
 """
-Progression des campagnes en cours.
+Progress of running campaigns.
 
     python3 progress.py bostp.csv grand3.csv
 
-Pour chaque fichier : lignes ecrites, total attendu, duree ecoulee du
-processus, cadence et estimation du temps restant. Le total attendu est
-deduit du nom du probleme et des tailles deja vues, donc il s'affine au fil
-de la campagne.
+For each file: rows written, expected total, elapsed time of the process,
+rate and estimated remaining time. The expected total is inferred from the
+problem and the sizes already completed.
 """
 
 import csv
@@ -51,16 +50,16 @@ def hms(sec):
 
 
 def expected(problem, sizes_seen, path):
-    """Nombre d'instances attendu, d'apres les defauts de campaign.py."""
+    """Expected number of instances, from the defaults of campaign.py."""
     if problem == "bostp":
         return 63
-    # bokp : 30 repetitions par taille, sauf campagne restreinte
+    # bokp: 30 repetitions per size unless the campaign is restricted
     if sizes_seen:
         reps = max(1, max(sizes_seen.values()))
-        # si une taille est finie, elle donne le nombre de repetitions
+        # a completed size gives the number of repetitions
         done_sizes = [v for v in sizes_seen.values() if v == reps]
         if len(sizes_seen) > 1 and len(done_sizes) < len(sizes_seen):
-            return None  # on ne sait pas combien de tailles restent
+            return None  # the number of remaining sizes is unknown
     return None
 
 
@@ -71,11 +70,11 @@ def main():
     for path in sys.argv[1:]:
         print(f"\n=== {path} ===")
         if not os.path.exists(path):
-            print("  fichier absent : aucune instance terminee pour l'instant")
+            print("  file not found: no instance completed yet")
             continue
         rows = list(csv.DictReader(open(path)))
         if not rows:
-            print("  en-tete seul : aucune instance terminee")
+            print("  header only: no instance completed")
             continue
 
         problem = rows[0].get("problem", "?")
@@ -87,23 +86,23 @@ def main():
         total = expected(problem, sizes, path)
         n = len(rows)
 
-        print(f"  probleme        {problem}")
+        print(f"  problem         {problem}")
         print(f"  instances       {n}" + (f" / {total}" if total else ""))
-        print(f"  tailles faites  " +
+        print(f"  sizes done      " +
               ", ".join(f"{k}:{v}" for k, v in sorted(sizes.items())))
         if el:
-            print(f"  en cours depuis {hms(el)}   cadence "
+            print(f"  running for     {hms(el)}   rate "
                   f"{n/el*60:.1f} instances/min")
             if total and n < total:
-                print(f"  reste estime    {hms((total-n)*el/n)}")
+                print(f"  remaining       {hms((total-n)*el/n)}")
         else:
-            print("  processus introuvable : la campagne est terminee ou "
-                  "a ete interrompue")
-            print(f"  derniere ecriture il y a "
+            print("  process not found: the campaign has finished or "
+                  "was interrupted")
+            print(f"  last write      "
                   f"{hms(time.time()-os.path.getmtime(path))}")
 
         last = rows[-1]
-        print(f"  derniere ligne  n={last['n']} rep={last['rep']} "
+        print(f"  last row        n={last['n']} rep={last['rep']} "
               f"ks={last.get('ks_point','')}")
 
 

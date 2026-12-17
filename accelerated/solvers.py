@@ -1,7 +1,6 @@
 """
 MILP oracles for KS-BOKP and KS-BOSTP, in the Max-Max shifted coordinates of
-the paper, plus the direct weighted Tchebycheff scalarization used as the
-baseline a referee will ask for.
+the paper, and the direct weighted Tchebycheff scalarization of Section 5.3.
 
 Backend
 -------
@@ -11,9 +10,9 @@ when it is installed. Choose with the environment variable
     KS_SOLVER=CBC        (default, no licence needed)
     KS_SOLVER=GUROBI
 
-If you would rather call your own gurobipy code, you only have to supply the
-three methods F(alpha), P_eps(eps), Q_eps(eps) on an object; twophase.py never
-looks at anything else.
+twophase.py only uses the three methods F(alpha), P_eps(eps) and Q_eps(eps),
+so any object providing them, for instance one written with gurobipy, can be
+used in place of these classes.
 
 Conventions
 -----------
@@ -167,7 +166,7 @@ class BOKPSolver:
             return None
         return self._shift(*self._values(x))
 
-    # ---------- the baseline a referee will ask for ----------
+    # ---------- direct weighted Tchebycheff program (Section 5.3) ----------
 
     def direct_tchebycheff(self, time_limit=None):
         """

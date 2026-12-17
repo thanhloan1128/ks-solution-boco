@@ -134,7 +134,7 @@ def main():
         with open(args.out) as fh:
             for r in csv.DictReader(fh):
                 done.add((int(r["n"]), int(r["scale"]), int(r["rep"])))
-        print(f"reprise: {len(done)} lignes deja presentes", file=sys.stderr)
+        print(f"resuming: {len(done)} rows already present", file=sys.stderr)
 
     new = not os.path.exists(args.out)
     fh = open(args.out, "a", newline="")
@@ -153,7 +153,7 @@ def main():
             p, q, w, C = make_instance(args.n, scale, rng, args.mode)
 
             if dp_cost(q, C) > args.max_dp:
-                print(f"[{k}/{total}] scale={scale} rep={rep} IGNORE "
+                print(f"[{k}/{total}] scale={scale} rep={rep} SKIPPED "
                       f"(table DP {dp_cost(q,C):.2e} > {args.max_dp:.0e})",
                       file=sys.stderr)
                 continue
@@ -219,7 +219,7 @@ def main():
                   f"{flag}", file=sys.stderr)
 
     fh.close()
-    print(f"termine: {args.out}", file=sys.stderr)
+    print(f"done: {args.out}", file=sys.stderr)
     summarize(args.out)
 
 
@@ -246,23 +246,23 @@ def summarize(path):
               f"{dk:>5}/{n}   {worst:>13.2e}", file=sys.stderr)
 
     bad = [r for r in rows if not int(r["equiv_ok"])]
-    print(f"\n  max-min = Theoreme 1 sur {len(rows)-len(bad)}/{len(rows)} "
-          f"instances" + ("" if not bad else "   <-- A EXAMINER"), file=sys.stderr)
+    print(f"\n  max-min = Theorem 1 on {len(rows)-len(bad)}/{len(rows)} "
+          f"instances" + ("" if not bad else "   <-- CHECK"), file=sys.stderr)
 
     first = next((int(r["scale"]) for r in rows
                   if not int(r["d_ok"])), None)
     if first is None:
-        print("  le MILP direct reste exact sur toute la plage testee",
+        print("  the direct MILP is exact over the whole tested range",
               file=sys.stderr)
     else:
-        print(f"  premiere erreur du MILP direct a l'echelle {first}",
+        print(f"  first error of the direct MILP at scale {first}",
               file=sys.stderr)
     firsttp = next((int(r["scale"]) for r in rows if not int(r["tp_ok"])), None)
     if firsttp is None:
-        print("  la methode en deux phases reste exacte sur toute la plage",
+        print("  the two-phase method is exact over the whole tested range",
               file=sys.stderr)
     else:
-        print(f"  premiere erreur de la methode en deux phases a l'echelle "
+        print(f"  first error of the two-phase method at scale "
               f"{firsttp}", file=sys.stderr)
 
 

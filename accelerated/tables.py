@@ -6,12 +6,12 @@ Turn a campaign CSV into the paper's tables, in LaTeX.
     python3 tables.py bostp.csv --problem bostp > table5.tex
     python3 tables.py bokp.csv  --problem bokp --direct > table_direct.tex
 
-The main table carries the published columns plus the accelerated ones, so the
-saving is visible rather than asserted. The --direct table is the comparison
+The main table contains the published columns followed by those of the
+accelerated method. The --direct table is the comparison
 against the single weighted Tchebycheff MILP.
 
-Also prints, to stderr, the sentences of Section 5 that quote numbers, with the
-numbers recomputed from this CSV. Paste them over the old ones.
+Also prints to stderr the summary figures quoted in Section 5, computed from
+this CSV, and two consistency checks.
 """
 
 import argparse, csv, sys
@@ -121,7 +121,7 @@ def direct_table(rows, problem):
 
 def prose(rows, problem):
     L = sys.stderr
-    print("\n--- phrases a recopier dans la Section 5 ---\n", file=L)
+    print("\n--- summary figures for Section 5 ---\n", file=L)
     bI = (mean(rows, "b_rho_m_I"), mean(rows, "b_rho_p_I"))
     bII = (mean(rows, "b_rho_m_II"), mean(rows, "b_rho_p_II"))
     itI, itII = mean(rows, "b_it_I"), mean(rows, "b_it_II")
@@ -145,15 +145,15 @@ def prose(rows, problem):
     print(f"Over the {N} instances the KS point lies in S+ in {sp} cases and "
           f"in S- in {sm}. The dominance test of Proposition 8 removed the "
           f"second Phase II search on {sk} of them ({sk*100//N}%).", file=L)
-    print(f"\n[controle] accelere = baseline sur {ag}/{N} instances"
-          + ("  <-- A VERIFIER" if ag != N else "  OK"), file=L)
+    print(f"\n[check] accelerated = baseline on {ag}/{N} instances"
+          + ("  <-- MISMATCH" if ag != N else "  OK"), file=L)
     d = [r for r in rows if r["d_ok"] != ""]
     if d:
         okd = sum(int(r["d_ok"]) for r in d)
         td = mean(d, "d_time")
-        print(f"[direct] meme point KS sur {okd}/{len(d)} instances, "
-              f"temps moyen {td:.3f} s contre {ta:.3f} s pour la methode "
-              f"acceleree", file=L)
+        print(f"[direct] same KS point on {okd}/{len(d)} instances, "
+              f"mean time {td:.3f} s against {ta:.3f} s for the accelerated "
+              f"method", file=L)
 
 
 if __name__ == "__main__":

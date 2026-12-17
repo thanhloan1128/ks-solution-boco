@@ -4,18 +4,18 @@ Experimental campaign for the KS two-phase method.
 
 Runs, on each instance:
   * baseline    Algorithms 1 and 2 exactly as published
-  * accel       the four accelerations of props.pdf
-  * direct      the single weighted Tchebycheff MILP (the referee's baseline)
+  * accel       the accelerations of Section 4 (Algorithm 1, Propositions 6 to 8)
+  * direct      the single weighted Tchebycheff MILP of Section 5.3
 
 and appends one CSV row per instance. The run is RESUMABLE: rows already in the
-CSV are skipped, so you can stop it with Ctrl-C and restart.
+CSV are skipped, so an interrupted run can be restarted with the same command.
 
 Usage
 -----
     python3 campaign.py bokp  --out bokp.csv
     python3 campaign.py bostp --out bostp.csv
 
-    # a short dry run first, always
+    # short test run
     python3 campaign.py bokp  --out /tmp/t.csv --sizes 50 100 --reps 2
 
 Options

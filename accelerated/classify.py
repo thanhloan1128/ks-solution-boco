@@ -84,29 +84,28 @@ def main():
     total = sum(1 for r in rows if r.get("d_point"))
     bad = sum(kinds.values())
     print(f"instances        {total}")
-    print(f"desaccords       {bad}  ({100*bad/total:.1f}%)\n")
+    print(f"disagreements    {bad}  ({100*bad/total:.1f}%)\n")
     for k, c in kinds.most_common():
         print(f"  {k:<16} {c}")
 
     if by_n:
-        print("\npar taille")
+        print("\nby size")
         for n in sorted(by_n):
             inst = sum(1 for r in rows if int(r["n"]) == n and r.get("d_point"))
             parts = ", ".join(f"{k} {c}" for k, c in by_n[n].most_common())
             print(f"  n={n:<6} {sum(by_n[n].values())}/{inst}   {parts}")
 
-    print("\ndetail")
+    print("\ndetails")
     for n, rep, ks, dp, kind, dv in detail[:40]:
         print(f"  n={n:<6} rep={rep:<3} 2phases={str(ks):<16} "
-              f"direct={str(dp):<16} {kind:<15} ecart de valeur {dv:+.2e}")
+              f"direct={str(dp):<16} {kind:<15} value gap {dv:+.2e}")
     if len(detail) > 40:
-        print(f"  ... et {len(detail)-40} autres")
+        print(f"  ... and {len(detail)-40} more")
 
     dom = kinds["dominated"]
     if dom and dom == bad:
-        print("\nTous les desaccords sont des points domines renvoyes par le "
-              "programme direct.\nLa condition (i) de la Definition 5 est "
-              "exactement ce qui les exclut.")
+        print("\nAll disagreements are dominated points returned by the direct "
+              "program;\ncondition (i) of Definition 5 excludes them.")
 
 
 if __name__ == "__main__":

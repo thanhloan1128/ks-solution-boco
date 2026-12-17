@@ -1,7 +1,7 @@
 import numpy as np, importlib, re, sys
 from oracles import random_bokp
 import twophase
-# variante eps-based : on repasse l'interpolation sur les bornes
+# variant: interpolate on the epsilon bounds instead of the Q values
 src = open('twophase.py').read()
 eps_src = src.replace("em = int(round(Qi + t * (Qj - Qi)))","em = int(round(ei + t * (ej - ei)))")\
               .replace("em = int(round(Pi + t * (Pj - Pi)))","em = int(round(ei + t * (ej - ei)))")
@@ -18,7 +18,7 @@ for n in SIZES:
         res['Q-based'].append(twophase.solve(k,'hybrid','falsi',True,True))
         res['eps-based'].append(twophase_eps.solve(k,'hybrid','falsi',True,True))
 N=len(SIZES)*REP
-print(f"{N} instances, Phase II seule (Phase I = pas secant hybride, A et B actifs)\n")
+print(f"{N} instances, Phase II only (alternating Phase I, A and B enabled)\n")
 for name,rs in res.items():
     p2=np.mean([r['calls_p2p']+r['calls_p2m'] for r in rs])
     tot=np.mean([r['calls_total'] for r in rs])

@@ -20,8 +20,8 @@ import time
 import os
 from fractions import Fraction
 
-# A cycling bracket is a bug, not a slow instance: fail loudly instead of
-# hanging an unattended campaign.
+# Upper bound on the number of Phase I iterations; exceeding it indicates an
+# inconsistency between F(alpha) and tie_alpha.
 MAX_STEPS = 500
 
 # The paper writes F(alpha) and alpha_s in the raw shifted coordinates. That
@@ -49,11 +49,10 @@ def phase1(ora, mode='bisect'):
     Pi, Qi = ora.ext_plus        # (Pmax, 0)  in S+
     Pj, Qj = ora.ext_minus       # (0, Qmax)  in S-
 
-    # The paper assumes the parameter comparisons are exact. They have to be:
-    # alpha_s is a ratio of integers that is often not a binary fraction (1/3
-    # on the instance that first exposed this), and in floating point the
-    # bracket can invert by one ulp and never close. Fraction costs nothing
-    # here -- a few hundred rationals against one MILP solve per iteration.
+    # The parameters are kept as exact rationals: alpha_s is a ratio of
+    # integers that is in general not a binary fraction, and in floating point
+    # the interval [alpha_i, alpha_j] could invert by one unit in the last
+    # place and never close.
     ai, aj = Fraction(0), Fraction(1)
     gamma = Fraction(4, int(ora.Pmax + ora.Qmax) ** 2)
 

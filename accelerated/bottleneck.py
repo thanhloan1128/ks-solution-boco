@@ -210,17 +210,17 @@ def main():
         done += 1
 
     if not done:
-        print("aucune instance exploitable")
+        print("no usable instance")
         return
     bI, bII = [x / done for x in tot["b"]]
     aI, aII = [x / done for x in tot["a"]]
     print(f"instances          {done}")
-    print(f"points du front    {np.mean([len(front)]):.0f} (derniere instance)")
+    print(f"front size         {np.mean([len(front)]):.0f} (last instance)")
     print(f"ablation           Phase I {bI:.2f}  Phase II {bII:.2f}  "
           f"total {bI+bII:.2f}")
     print(f"Section 4          Phase I {aI:.2f}  Phase II {aII:.2f}  "
           f"total {aI+aII:.2f}")
-    print(f"ecarts avec le front exact : {bad}")
+    print(f"mismatches with the exact front: {bad}")
 
 
 if __name__ == "__main__":
