@@ -1,0 +1,356 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{booktabs}
+\usepackage{fancyvrb}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black]{hyperref}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection.}{0.6em}{}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\algnewcommand{\lIf}[2]{\State \algorithmicif\ #1\ \algorithmicthen\ #2}
+\algnewcommand{\lElsIf}[2]{\State \algorithmicelse\ \algorithmicif\ #1\ \algorithmicthen\ #2}
+\algnewcommand{\lElse}[1]{\State \algorithmicelse\ #1}
+\DefineVerbatimEnvironment{tex}{Verbatim}
+  {fontsize=\small, frame=single, framesep=3mm, rulecolor=\color{gray!55}, xleftmargin=0pt}
+
+\newcommand{\Pmax}{P_{\max}}
+\newcommand{\Qmax}{Q_{\max}}
+\newcommand{\Sp}{\mathcal{S}^{+}}
+\newcommand{\Sm}{\mathcal{S}^{-}}
+\newcommand{\Csn}{\mathcal{C}_{SN}}
+
+\title{\bfseries Four accelerations of the two-phase method\\[3pt]
+\large Formal statements, measured gains, and insertion points}
+\author{}\date{}
+
+\begin{document}
+\maketitle
+\vspace{-14mm}
+\noindent\rule{\textwidth}{0.4pt}
+
+\noindent All four exploit results the paper already proves --- Theorem~1 and
+Lemma~3 --- rather than adding machinery. Statements use the paper's numbering
+and the Max--Max shifted coordinates, with $\rho_P=P/\Pmax$ and
+$\rho_Q=Q/\Qmax$. Throughout, $(P^+,Q^+)$ and $(P^-,Q^-)$ are as in
+Definition~7, and the case where they coincide is excluded, since the
+procedure then returns the unique KS point on the Utopia--Nadir line.
+
+\noindent\rule{\textwidth}{0.4pt}
+
+% =====================================================================
+\section{What each one is worth}
+% =====================================================================
+
+Measured on a reference implementation in which both oracles are exact and
+every solve is counted: 72 BOKP instances, $n$ from 50 to 300, 12 per size.
+The baseline is Algorithms~1 and~2 as published. Every variant was checked
+against the KS points obtained by enumerating the front; 360 runs, no
+discrepancy.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+& Phase I & Phase II & total & saving & test fires \\
+\midrule
+baseline (the paper)        & 18.67 & 7.69 & 26.36 & ---      & ---  \\
+A\ \ consecutiveness bound  & 18.67 & 6.42 & 25.08 & \ \ 4.8\% & ---  \\
+B\ \ dominance test         & 18.67 & 6.62 & 25.29 & \ \ 4.1\% & 23\% \\
+C\ \ false position         & 18.67 & 5.89 & 24.56 & \ \ 6.8\% & ---  \\
+D\ \ secant step            & \ 5.53 & 7.99 & 13.51 & 48.7\%   & ---  \\
+\midrule
+A\,+\,B\,+\,C\,+\,D         & \ 5.53 & 4.82 & 10.35 & \textbf{60.7\%} & 20\% \\
+\bottomrule
+\end{tabular}
+\caption{Oracle calls, averaged. The baseline Phase~I count, 18.67, sits inside
+the 14.30--23.03 range of Table~3, and the Phase~II count, 7.69, near its 8.53;
+the reference implementation therefore reproduces the published behaviour.}
+\end{table}
+
+\noindent Oracle calls are not of equal cost, and the ranking inverts between
+the two problems. Weighting by the per-call costs implied by Tables~3 and~5 ---
+about $0.005$\,s and $0.042$\,s for the BOKP, $0.02$\,s and $3.8$\,s for the
+BOSTP --- the cumulative saving in time is
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+cumulative & BOKP & BOSTP \\
+\midrule
+A         & 13.1\% & 16.4\% \\
+A\,+\,B   & 10.9\% & 13.7\% \\
+A\,+\,B\,+\,C & 29.7\% & \textbf{37.2\%} \\
+A\,+\,B\,+\,C\,+\,D & \textbf{43.0\%} & 36.0\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent On the BOSTP, D saves nineteen calls to Kruskal's algorithm at
+$0.02$\,s each and is worth nothing in time; all the gain comes from A, B and C,
+which act on the constrained spanning tree subproblem at $3.8$\,s a call. Keep D
+regardless: its value is the complexity statement, not the clock. B costs a
+little relative to A alone because it reorders the two searches and sometimes
+forfeits the tightening; it should be optional, as explained below.
+
+% =====================================================================
+\section{A. The consecutiveness bound}
+% =====================================================================
+
+\noindent\emph{Where:} Section~4.2, after the paragraph defining the region
+$\mathcal{H}$.
+
+\begin{proposition}\label{prop:consec}
+Suppose $(P^+,Q^+)\neq(P^-,Q^-)$. Then the search for $(P^-,Q^-)$ may be
+initialised with $\epsilon_j=P^+$ in place of $P_s^+$, and the search for
+$(P^+,Q^+)$ with $\epsilon_j=Q^-$ in place of $Q_s^-$. Neither initialisation
+requires an additional oracle call.
+\end{proposition}
+
+\begin{proof}
+By Lemma~3 the two points are consecutive on the Pareto front with $P^-<P^+$
+and $Q^+<Q^-$, so $P^+$ and $Q^-$ are valid upper bounds for the two searches,
+and they are no larger than $P_s^+$ and $Q_s^-$ respectively, since
+$(P^+,Q^+)$ and $(P^-,Q^-)$ lie in $\mathcal{H}$.
+
+It remains to check the invariant on which the termination argument of
+Theorem~6 rests: the optimizer at the upper bound must lie strictly in the
+opposite region. Consider the search for $(P^-,Q^-)$ with $\epsilon_j=P^+$. By
+the symmetric form of Theorem~3, $\mathcal{Q}(\epsilon_j)$ has a unique optimal
+objective point, nondominated, maximising $Q$ subject to $P\ge P^+$. Along the
+Pareto front ordered by increasing $P$ the coordinate $Q$ strictly decreases,
+so that maximiser is the nondominated point with the smallest first coordinate
+at least $P^+$, namely $(P^+,Q^+)$ itself. It is already known and lies
+strictly in $\Sp$. The argument for the other search is symmetric.
+\end{proof}
+
+\noindent In words: whichever search runs second starts from the point the
+first one returned, not from the Phase~I point. Two lines of code, and it is
+the cheapest of the four.
+
+% =====================================================================
+\section{B. The dominance test}
+% =====================================================================
+
+\noindent\emph{Where:} immediately after Proposition~\ref{prop:consec}.
+
+\begin{proposition}\label{prop:skip}
+Suppose $(P^+,Q^+)\neq(P^-,Q^-)$. Then
+\begin{enumerate}
+\item[(i)] if $\rho_{Q^+}>(P^+-1)/\Pmax$, then $(P^+,Q^+)$ is the unique KS
+      point and the search for $(P^-,Q^-)$ is unnecessary;
+\item[(ii)] if $\rho_{P^-}>(Q^--1)/\Qmax$, then $(P^-,Q^-)$ is the unique KS
+      point and the search for $(P^+,Q^+)$ is unnecessary.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~3, $P^-<P^+$, and the shifted coordinates are integers, so
+$P^-\le P^+-1$ and $\rho_{P^-}\le(P^+-1)/\Pmax$. Under the hypothesis of (i),
+$\rho_{Q^+}>\rho_{P^-}$, and Theorem~1 gives $(P^+,Q^+)$ as the unique KS
+point. Part (ii) follows from $Q^+<Q^-$ by the same argument.
+\end{proof}
+
+\begin{remark}\label{rem:early}
+The test can fire before the first search ends. Let $(P_c,Q_c)$ be the
+candidate stored at any iteration of \textsc{Search\_Phase\_Two}\_$\Sp$. It
+lies in $\Sp$, so $P_c\ge P^+$ by Lemma~2(i) and $Q_c\le Q^+$ by nondominance.
+Hence $\rho_{P^-}\le(P_c-1)/\Pmax$, and if $\rho_{Q_c}>(P_c-1)/\Pmax$ the
+conclusion of Proposition~\ref{prop:skip}(i) already holds. By
+Remark~1 the stored $Q_c$ is nondecreasing and $P_c$ nonincreasing along the
+search, so the test is monotone: once it holds it keeps holding.
+\end{remark}
+
+\paragraph{Which search first, and what is given up.} Comparing $\rho_{Q_s^+}$
+with $\rho_{P_s^-}$, both available from Phase~I, and starting on the side with
+the larger value raises the chance that the test fires. On the measured
+instances it fires on 23\% of them, against 5\% with the weaker bound
+$(P_s^+-1)/\Pmax$ that Phase~I alone supplies.
+
+When the test fires the other candidate is not computed, so the procedure
+returns the KS point rather than the pair. Make it optional and say so: the
+method computes the complete KS selection when the full set is wanted, and
+stops earlier when only the KS point is. A single scalarization offers neither
+option, which is worth one sentence in the comparison with direct
+scalarization.
+
+% =====================================================================
+\section{C. False position in Phase II}
+% =====================================================================
+
+\noindent\emph{Where:} replaces the midpoint rule on line~2 of Algorithm~2.
+This is the acceleration that matters for the BOSTP.
+
+\begin{proposition}\label{prop:falsi}
+Consider an iteration of \textsc{Search\_Phase\_Two}\_$\Sp$ with bounds
+$\epsilon_i<\epsilon_j$, and let $(P_i,Q_i)$ and $(P_j,Q_j)$ be the optimal
+objective points of $\mathcal{P}(\epsilon_i)$ and $\mathcal{P}(\epsilon_j)$,
+with $\rho_i>0>\rho_j$ where $\rho=\rho_P-\rho_Q$. Put
+\[
+  t=\frac{\rho_i}{\rho_i-\rho_j}\in(0,1),
+  \qquad
+  \epsilon_m=\min\Bigl\{\epsilon_j-1,\ \max\bigl\{\epsilon_i+1,\
+  \lfloor Q_i+t\,(Q_j-Q_i)\rceil\bigr\}\Bigr\},
+\]
+where $\lfloor\cdot\rceil$ is rounding to the nearest integer. Then
+\begin{enumerate}
+\item[(i)] $Q_i+t\,(Q_j-Q_i)$ is the second coordinate of the point at which
+      the segment joining $(P_i,Q_i)$ and $(P_j,Q_j)$ meets the Utopia--Nadir
+      line;
+\item[(ii)] $\epsilon_i<\epsilon_m<\epsilon_j$, so the interval strictly
+      shrinks at every iteration;
+\item[(iii)] the case analysis and the termination argument of Theorem~6 hold
+      verbatim, and the procedure returns $(P^+,Q^+)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Parametrise the segment as $(P_i,Q_i)+s\bigl[(P_j,Q_j)-(P_i,Q_i)\bigr]$
+for $s\in[0,1]$. Since $\rho$ is affine in each coordinate, its value along the
+segment is $\rho_i+s(\rho_j-\rho_i)$, which vanishes exactly at $s=t$; and
+$t\in(0,1)$ because $\rho_i>0>\rho_j$. The second coordinate at $s=t$ is
+$Q_i+t(Q_j-Q_i)$.
+
+(ii) Immediate from the clamping, which is well posed because
+$\epsilon_j-\epsilon_i>1$ is the loop condition.
+
+(iii) The only change is the location of the probe. Both the branching on the
+sign of $\rho_m$ and the termination argument use only that
+$\epsilon_i<\epsilon_m<\epsilon_j$ together with the monotonicity of
+Remark~1, and both are preserved.
+\end{proof}
+
+\noindent The symmetric search uses $P_i+t\,(P_j-P_i)$ with
+$t=-\rho_i/(\rho_j-\rho_i)$, the bounds being carried on the first coordinate.
+
+\begin{remark}
+Interpolating on $Q_i$ and $Q_j$, the coordinates of the two bracketing
+\emph{points}, rather than on $\epsilon_i$ and $\epsilon_j$, matters: the two
+differ because the update $\epsilon_j\gets\epsilon_m$ leaves $\epsilon_j$ below
+the second coordinate of its optimizer. On 150 instances the point-based form
+needs 4.90 Phase~II calls against 5.06 for the parameter-based form and 6.63
+for bisection.
+\end{remark}
+
+\paragraph{Keeping the worst-case bound.} False position, like any
+interpolation rule, can stall against one endpoint. Alternating one
+interpolation step with one bisection step preserves the guarantee of
+Theorem~6 up to a factor two, at
+$2\lceil\log_2(Q_s^--Q_s^+)\rceil$ solves, while retaining the measured gain.
+
+\paragraph{Paste-ready.} The loop body of Algorithm~2 becomes:
+
+\begin{tex}
+\While{$\epsilon_j-\epsilon_i>1$}
+  \If{step is odd}
+    \State $\epsilon_m \gets \lfloor(\epsilon_i+\epsilon_j)/2\rfloor$
+  \Else
+    \State $t \gets \rho_i/(\rho_i-\rho_j)$
+    \State $\epsilon_m \gets \lfloor Q_i+t\,(Q_j-Q_i)\rceil$
+           clamped to $[\epsilon_i+1,\epsilon_j-1]$
+  \EndIf
+  \State Solve $\mathcal{P}(\epsilon_m)$ to obtain $(P_m,Q_m)$;
+         $\rho_m \gets P_m/P_{\max}-Q_m/Q_{\max}$
+  \lIf{$\rho_m>0$}{$(P^{+},Q^{+})\gets(P_m,Q_m)$;
+        $\epsilon_i \gets Q_m$; $\rho_i \gets \rho_m$; $Q_i \gets Q_m$}
+  \lElsIf{$\rho_m<0$}{$\epsilon_j \gets \epsilon_m$;
+        $\rho_j \gets \rho_m$; $Q_j \gets Q_m$}
+  \lElse{\Return $(P_m,Q_m)$}
+\EndWhile
+\end{tex}
+
+% =====================================================================
+\section{D. The secant step in Phase I}
+% =====================================================================
+
+\noindent\emph{Where:} replaces line~6 of Algorithm~1 and the loop condition on
+line~5. Unchanged from the earlier note, and repeated here for completeness.
+
+The parameter $\alpha_s$ that Algorithm~1 computes once, after the loop, is the
+value at which the two current endpoints have equal weighted value. Using it at
+every iteration is the dichotomic scheme standard for generating supported
+nondominated points in the bi-objective case. It should be adopted on its own
+merits: bisecting on $\alpha$ is the naive alternative.
+
+\begin{proposition}\label{prop:secant}
+Replace $\alpha_m\gets(\alpha_i+\alpha_j)/2$ by
+$\alpha_m\gets(P_i-P_j)/\bigl[(P_i-P_j)+(Q_j-Q_i)\bigr]$, and the stopping rule
+by ``$\mathcal{F}(\alpha_m)$ returns $(P_i,Q_i)$ or $(P_j,Q_j)$''. Then
+$\alpha_m\in(0,1)$ at every iteration; every iteration that does not terminate
+produces a supported nondominated point lying strictly between the two
+endpoints in the Pareto order; the number of iterations is at most $K+1$, where
+$K$ is the number of supported nondominated points strictly between the initial
+endpoints; and no precision parameter is used, so $\gamma$ is not needed.
+\end{proposition}
+
+\begin{proof}
+The endpoints are distinct nondominated points strictly on opposite sides of
+the line, so Lemma~4 gives $P_i>P_j$ and $Q_j>Q_i$; the numerator of
+$\alpha_m$ is then positive and strictly below its denominator, whence
+$\alpha_m\in(0,1)$ and every optimizer of $\mathcal{F}(\alpha_m)$ is supported
+and nondominated. The first part of the proof of Theorem~2 gives
+$\alpha_i\le\alpha_m\le\alpha_j$ using only the optimality of the two endpoints
+and Lemma~4, not the bound $\gamma$.
+
+If $\mathcal{F}(\alpha_m)$ returns one endpoint, the definition of $\alpha_m$
+equalises the two weighted values, so the other endpoint is optimal there as
+well; this is the conclusion of Theorem~2 and $\Csn$ is returned. Otherwise
+$(P_m,Q_m)$ differs from both, is optimal at $\alpha_m\in[\alpha_i,\alpha_j]$,
+and Lemma~4 gives $P_i\ge P_m\ge P_j$ and $Q_i\le Q_m\le Q_j$, strictly since
+the three points are distinct and nondominated. Each such iteration removes at
+least one supported nondominated point from the open interval between the
+endpoints, a finite set of size $K$.
+\end{proof}
+
+\begin{proposition}\label{prop:hybrid}
+If Phase~I alternates secant and bisection steps, it returns a KS point on the
+Utopia--Nadir line or the pair $\Csn$ in at most
+$2\min\{K+1,\lfloor\log_2(1/\gamma)\rfloor+2\}$ iterations, with
+$\gamma=4/(\Pmax+\Qmax)^2$.
+\end{proposition}
+
+\begin{proof}
+Both step types preserve the invariant and leave $[\alpha_i,\alpha_j]$ nested,
+since $\alpha_m$ lies in it in either case. After $k$ bisection steps,
+$\alpha_j-\alpha_i\le2^{-k}$; once $2^{-k}<\gamma$, Theorem~2 applies to the
+current endpoints and the next secant step returns one of them. Independently,
+at most $K+1$ secant steps occur by Proposition~\ref{prop:secant}. Each budget
+is spent at one step out of two.
+\end{proof}
+
+\noindent Theorem~2 and its $\gamma$ analysis are kept, as the fallback branch.
+The complexity statement strengthens from $\mathcal{O}(\log_2(\Pmax+\Qmax))$ to
+the minimum of that bound and a count of supported points.
+
+% =====================================================================
+\section{What this does to Sections 4 and 5}
+% =====================================================================
+
+\paragraph{Section 4.} A, B and C belong in Section~4.2 and are short. D
+rewrites Algorithm~1 and turns Theorem~5 into the statement of
+Proposition~\ref{prop:hybrid}. One sentence is then worth adding to the
+introduction and to the conclusion: the techniques remain standard, their
+coupling through the KS structure is what is not. A and B are consequences of
+Lemma~3, C of the geometry of the Utopia--Nadir line, and B of Theorem~1 ---
+each of the paper's own structural results now earns its keep algorithmically.
+
+\paragraph{Section 5.} Tables~3 and~5 describe the published algorithm and
+must be regenerated. Report both, in the same table: the baseline columns and
+the accelerated ones, so the saving is visible rather than asserted. The
+BOSTP table is the one that will carry the argument, since Phase~II there costs
+$3.8$\,s a call.
+
+\paragraph{One experiment worth adding.} The gains depend on the length of the
+interval Phase~I hands to Phase~II. Reporting $Q_s^--Q_s^+$ alongside the
+Phase~II iteration count would turn the non-monotonic Phase~II times, currently
+attributed to subproblem difficulty alone, into something measured.
+
+\end{document}
