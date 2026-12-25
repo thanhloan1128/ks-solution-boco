@@ -80,11 +80,21 @@ def table5(rows):
                f"{mean(rs, 'a_it_I', 'a_it_II'):.2f}", f"{mean(rs, *ACC):.4f}"]
 
 
+# BOSTP instance (n, p, rep) whose recorded KS point is dominated, with the KS
+# point obtained when it was solved again (trace_disagree.jsonl)
+KS_RESOLVED = {("120", "0.7", "0"): "4142,4712"}
+
+
+def direct_ok(r):
+    """1 if the direct program returned a KS point on the instance."""
+    ks = KS_RESOLVED.get((r["n"], r["p"], r["rep"])) if r["problem"] == "bostp" else None
+    return int(r["d_ok"]) if ks is None else int(r["d_point"] == ks)
+
+
 def table7(rows):
     for (n,), rs in groups(rows, "n"):
-        yield [int(n), f"{mean(rs, *BASE):.4f}", f"{mean(rs, *ACC):.4f}",
-               f"{mean(rs, 'd_time'):.4f}",
-               f"{sum(int(r['d_ok']) for r in rs)} of {len(rs)}"]
+        yield [int(n), f"{mean(rs, *ACC):.4f}", f"{mean(rs, 'd_time'):.4f}",
+               f"{sum(map(direct_ok, rs))} of {len(rs)}"]
 
 
 def table8(rows):
@@ -99,9 +109,8 @@ def table8(rows):
 
 def table9(rows):
     for k, rs in groups(rows, "n", "p"):
-        yield [label(k), f"{mean(rs, *BASE):.2f}", f"{mean(rs, *ACC):.2f}",
-               f"{mean(rs, 'd_time'):.2f}",
-               f"{sum(int(r['d_ok']) for r in rs)} of {len(rs)}"]
+        yield [label(k), f"{mean(rs, *ACC):.2f}", f"{mean(rs, 'd_time'):.2f}",
+               f"{sum(map(direct_ok, rs))} of {len(rs)}"]
 
 
 def table10(rows):
@@ -177,7 +186,7 @@ def summary(t, rows):
                f"same KS point as the baseline on "
                f"{sum(int(r['agree']) for r in rows)} of {N}")
     if t in (7, 9):
-        yield (f"direct program: KS point on {sum(int(r['d_ok']) for r in rows)}"
+        yield (f"direct program: KS point on {sum(map(direct_ok, rows))}"
                f" of {N}, mean time {mean(rows, 'd_time'):.4f} s")
     if t == 4:
         yield f"status PF {dict(Counter(d['PF_status'] for d in rows))}"
