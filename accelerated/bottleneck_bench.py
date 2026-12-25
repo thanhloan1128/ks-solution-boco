@@ -6,8 +6,10 @@ The oracles below compute on demand -- one Kruskal run, or one binary search
 over thresholds with a Kruskal run inside -- so the timings mean something.
 Nothing about the Pareto front is precomputed.
 
-    python3 bottleneck_bench.py [reps]
-    KS_SOLVER=GUROBI python3 bottleneck_bench.py 20
+    KS_SOLVER=GUROBI python3 bottleneck_bench.py --out OUT.csv
+
+The instances are drawn from one generator seeded by --seed (default 11): the
+default options give the 60 instances of bottleneck.csv, in the same order.
 """
 
 import os
@@ -277,7 +279,7 @@ def main():
     if a.out:
         fh.close()
         print(f"written to {a.out}")
-        print("\nLaTeX row per size (Table 7):")
+        print("\nLaTeX row per size (Table 10):")
         latex(a.out)
 
 
