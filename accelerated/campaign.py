@@ -24,13 +24,16 @@ Options
     --reps       instances per size        (BOKP 30, BOSTP 5 then 2, as published)
     --tl         time limit per MILP, seconds (default 600)
     --no-direct  skip the direct scalarization (it is the slow part)
-    --seed       base seed; the per-instance seed is derived from it, so the
-                 same command always regenerates exactly the same instances
+    --seed       base seed; the per-instance seed is derived from it by
+                 instance_seed(), so the same command always generates the
+                 same instances
+    --seeds-from CSV of recorded results: run on the instances of that file,
+                 rebuilt from its seed column, instead of drawing new ones
 
 Solver: export KS_SOLVER=GUROBI to use Gurobi, otherwise CBC.
 """
 
-import argparse, csv, os, sys, time
+import argparse, csv, hashlib, os, sys, time
 import numpy as np
 import networkx as nx
 
@@ -100,6 +103,28 @@ def run_one(ora, do_direct, tl, p2mode='hybrid'):
 
 # ---------------------------------------------------------------- instances
 
+def instance_seed(base, problem, n, pr, rep):
+    """
+    Seed of one instance, identical in every process and on every machine.
+
+    The recorded campaigns used Python's hash(), which is salted per process
+    for strings: their instances are rebuilt from the seed column of the CSV
+    files (--seeds-from, check_instances.py), not from this rule.
+    """
+    key = f"{base}|{problem}|{n}|{round(pr, 3)}|{rep}"
+    return int.from_bytes(hashlib.sha256(key.encode()).digest()[:4], "big") % 2**31
+
+
+def rebuild(row, tl):
+    """The instance of one recorded CSV row, with its reference points."""
+    n, seed = int(row["n"]), int(row["seed"])
+    ora = (make_bokp(n, seed, tl) if row["problem"] == "bokp"
+           else make_bostp(n, float(row["p"]), seed, tl))
+    if (ora.Pmax, ora.Qmax) != (int(row["Pmax"]), int(row["Qmax"])):
+        raise RuntimeError("rebuilt instance differs from the recorded one")
+    return ora
+
+
 def make_bokp(n, seed, tl):
     rng = np.random.default_rng(seed)
     p = rng.integers(1, 31, n)
@@ -132,6 +157,8 @@ def main():
     ap.add_argument("--reps", type=int, default=0)
     ap.add_argument("--tl", type=float, default=600)
     ap.add_argument("--seed", type=int, default=20261206)
+    ap.add_argument("--seeds-from", metavar="CSV",
+                    help="run on the recorded instances of this file")
     ap.add_argument("--no-direct", action="store_true")
     ap.add_argument("--p2mode", default="hybrid",
                     choices=["hybrid", "falsi", "bisect"],
@@ -153,6 +180,17 @@ def main():
             for pr in (0.3, 0.5, 0.7):
                 combos += [(n, pr, r) for r in range(reps)]
 
+    recorded = {}
+    if a.seeds_from:
+        with open(a.seeds_from) as fh:
+            for r in csv.DictReader(fh):
+                if r["problem"] != a.problem:
+                    ap.error(f"{a.seeds_from} contains {r['problem']} instances")
+                recorded[int(r["n"]), float(r["p"]), int(r["rep"])] = r
+        combos = [c for c in recorded
+                  if (not a.sizes or c[0] in a.sizes)
+                  and (not a.reps or c[2] < a.reps)]
+
     done = set()
     if os.path.exists(a.out):
         with open(a.out) as fh:
@@ -170,10 +208,13 @@ def main():
     for k, (n, pr, rep) in enumerate(combos, 1):
         if (n, pr, rep) in done:
             continue
-        seed = abs(hash((a.seed, a.problem, n, round(pr, 3), rep))) % (2**31)
+        old = recorded.get((n, pr, rep))
+        seed = (int(old["seed"]) if old
+                else instance_seed(a.seed, a.problem, n, pr, rep))
         t0 = time.time()
         try:
-            ora = (make_bokp(n, seed, a.tl) if a.problem == "bokp"
+            ora = (rebuild(old, a.tl) if old
+                   else make_bokp(n, seed, a.tl) if a.problem == "bokp"
                    else make_bostp(n, pr, seed, a.tl))
             row = run_one(ora, not a.no_direct, a.tl, a.p2mode)
         except Exception as e:                      # keep the campaign alive

@@ -30,6 +30,7 @@ def f(x, d=4):
 
 def mean(rows, key, cast=float):
     v = [cast(r[key]) for r in rows if r.get(key) not in ("", None)]
+    v = [x for x in v if x == x]            # measure undefined on the instance
     return st.mean(v) if v else None
 
 
