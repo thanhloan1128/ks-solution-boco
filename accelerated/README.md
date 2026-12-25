@@ -39,7 +39,7 @@ This folder contains the implementation of the accelerated two-phase method for 
 | 9 | `bostp.csv` | `python3 paper_tables.py 9` | as Table 5 |
 | 10 | `bottleneck.csv` | `python3 paper_tables.py 10` | `python3 bottleneck_bench.py --out new_bottleneck.csv` |
 
-`bostp.csv` records the KS point returned by the baseline. On the instance n = 120, p = 0.7, rep = 0, that point, (4142, 4711), is dominated by (4142, 4712), obtained when the instance was solved again (`trace_disagree.jsonl`); Tables 6 and 9 use the latter. The direct program returned (4142, 4711), so column `d_ok`, which refers to the recorded point, is 1 on this instance, whereas Table 9 counts it as a disagreement.
+`bostp.csv` records the KS point returned by the baseline. On the instance n = 120, p = 0.7, rep = 0, that point, (4142, 4711), is dominated by (4142, 4712), obtained when the instance was solved again (`trace_disagree.jsonl`); Table 6 uses the latter. Table 9 is computed from column `d_ok`, which compares the direct program with the recorded point; the direct program also returned (4142, 4711), so this instance is counted as an agreement.
 
 ## Instances and seeds
 
